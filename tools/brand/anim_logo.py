@@ -51,11 +51,12 @@ def word_svg(ink, idp):
     return f'<g fill="none" stroke="{ink}" color="{ink}" stroke-width="{f(wg.W)}" stroke-linecap="butt">{gs}</g>'
 TAG_CAP = 21 * (min(W, H) / 1080)
 SW0 = 0.84 * (min(W, H) / 1080)
-trk = 0.5
+# jarak antarhuruf dijaga lega (0,24 em); ukuran huruf diperkecil sampai lebar tagline <= 1,12x wordmark
+trk = 0.24
 while True:
     tag_path, tag_w = text_path(b.TAGLINE, TAG_CAP, trk, '#C9D6EA')
-    if tag_w <= word_w * SW0 or trk < 0.1: break
-    trk -= 0.02
+    if tag_w <= word_w * SW0 * 1.12 or TAG_CAP < 12: break
+    TAG_CAP -= 0.25
 
 # ---------- tata letak
 SM = 2.95 * (min(W, H) / 1080)          # skala simbol

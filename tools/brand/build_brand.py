@@ -20,7 +20,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'brand')
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-TAGLINE = 'BACKBONE TO BUSINESS'
+TAGLINE = 'CONNECTIVITY IN YOUR HANDS'
+TAGLINE_TITLE = 'Connectivity in Your Hands'
 NAVY = '#0A1B3D'      # tinta untuk latar terang (navy portal LTI)
 WHITE = '#FFFFFF'     # tinta untuk latar gelap
 BG_TOP, BG_BOT = '#0E2452', '#050B1A'   # gradasi latar ikon aplikasi
@@ -229,7 +230,12 @@ def wordmark(ink, uid, tagline=True):
     defs = ''.join(g.clips) + defs
     top, bottom = -84, 112
     if tagline:
-        tp, tw = text_path(TAGLINE, 14.5, 0.62, ink)
+        # jarak antarhuruf dikurangi sampai lebar tagline tidak melebihi wordmark
+        trk = 0.62
+        tp, tw = text_path(TAGLINE, 14.5, trk, ink)
+        while tw > w and trk > 0.1:
+            trk -= 0.02
+            tp, tw = text_path(TAGLINE, 14.5, trk, ink)
         ty = 100 + 38 + 14.5
         body += f'<g transform="translate({f((w - tw) / 2)} {f(ty)})">{tp}</g>'
         bottom = ty + 22
@@ -298,7 +304,7 @@ def main():
     files = {}
     for ink, tag in ((NAVY, 'on-light'), (WHITE, 'on-dark')):
         d, b, vb, _ = wordmark(ink, 'l' + tag[3])
-        files[f'c-ring-logo-{tag}.svg'] = svg_doc(vb, d, b, title='C-Ring — Backbone to Business')
+        files[f'c-ring-logo-{tag}.svg'] = svg_doc(vb, d, b, title='C-Ring — ' + TAGLINE_TITLE)
         d, b, vb, _ = wordmark(ink, 'w' + tag[3], tagline=False)
         vb = (vb[0], vb[1], vb[2], 112 - vb[1])
         files[f'c-ring-wordmark-{tag}.svg'] = svg_doc(vb, d, b, title='C-Ring')

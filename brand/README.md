@@ -1,6 +1,6 @@
 # C-Ring (Connex-Ring) — aset brand
 
-**Tagline:** BACKBONE TO BUSINESS
+**Tagline:** CONNECTIVITY IN YOUR HANDS
 
 Konsep: wordmark kapital lebar dan monokrom. Sebuah garis orbit tipis menembus
 huruf **C**: lewat di depan pada sisi kiri-bawah, lewat di belakang pada lengan
