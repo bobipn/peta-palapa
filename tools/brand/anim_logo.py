@@ -59,9 +59,9 @@ while True:
     TAG_CAP -= 0.25
 
 # ---------- tata letak
-SM = 2.95 * (min(W, H) / 1080)          # skala simbol
+SM = 2.05 * (min(W, H) / 1080)          # skala simbol: lebar huruf C ~50% lebar wordmark
 SW = SW0          # skala wordmark & tagline
-gap1, gap2 = 70 * SW / 0.9, 46 * SW / 0.9
+gap1, gap2 = 58 * SW / 0.9, 46 * SW / 0.9
 stack = mark_h * SM + gap1 + 100 * SW + gap2 + TAG_CAP
 top = (H - stack) / 2
 mark_cy = top + (vcy - ytop) * SM

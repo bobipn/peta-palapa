@@ -16,6 +16,8 @@ Palapa Ring; titik masuk-keluarnya melambangkan *connex* (interkoneksi).
 | `c-ring-app-icon.svg`, `icon-192/512/1024.png` | Ikon aplikasi (PWA / home screen / presentasi) |
 | `c-ring-avatar-1024.png` | Foto profil persegi penuh (WhatsApp, LinkedIn) |
 | `icon-maskable-512.png` | Ikon Android adaptif (aman di safe-zone 80%) |
+| `c-ring-logo-animation-1080x1080.mp4` | Animasi logo 3 detik dengan audio (roket + bel), dibuat dari `tools/brand/anim_logo.py` dan `anim_audio.py` |
+| `c-ring-lockup-vertical-1080.png` | Logo vertikal: simbol di atas tulisan, frame akhir animasi |
 | `c-ring-og.png` | Gambar pratinjau tautan (WhatsApp/LinkedIn), 1200×630 |
 | `/favicon.ico`, `/favicon.svg`, `/apple-touch-icon.png`, `/site.webmanifest` | Sudah ditautkan di `<head>` semua halaman |
 
