@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>C-Ring Reel Cable Owner</title><style>.tag{position:absolute;left:0;top:0;background:#fff;border-radius:16px;padding:12px 18px;font:700 25px Inter;display:flex;gap:12px;align-items:center;box-shadow:0 8px 22px rgba(30,40,60,.16);opacity:0;white-space:nowrap}.tag i{width:16px;height:16px;border-radius:50%}</style>
+<link rel="stylesheet" href="overlay.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script src="land.js"></script><script src="routes.js"></script><script src="assets.js"></script>
+</head><body><div id="root">
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="labels"></div>
+<div class="cardw" id="brand"><img id="bw"><div class="sep"></div><em>MARKET</em></div>
+<div class="cardw" id="eta"><div class="ic" id="etaic"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4-8 4z" fill="#fff"/></svg></div><div><b id="etan"></b><span id="etad"></span></div></div>
+<div class="cardw" id="card"><b id="cardn"></b><span><i></i><em id="cardd" style="font-style:normal"></em></span></div>
+<div class="cardw" id="cap"><span id="capt"></span><small id="caps"></small></div>
+<div class="tag" id="tagA"><i style="background:#2e6bdb"></i>Ruas Anda</div><div class="tag" id="tagB"><i style="background:#f2a33a"></i>Ruas owner lain</div>
+<div class="cardw" id="status"><h3>Bagi hasil otomatis</h3><p>Portal Cable Owner · tanpa rekap manual</p><div id="steps"></div></div>
+<div class="cardw" id="cta"><img id="cw"><h2>Daftarkan ruas Anda.<br>Terima pesanan.<br>Terima bagi hasil.</h2><p>Pilih “Keduanya” saat mendaftar: beli layanan dan sewakan kabel.</p><div class="btn">Daftar sebagai cable owner</div></div>
+<div id="apjii"><div class="k">SPECIAL INTRODUCTION FOR</div><img class="logo" id="al"><div class="r">Sulawesi · Maluku · Papua</div><div class="by"><img id="aw"><div class="sep"></div>MARKET</div></div>
+</div>
+<script type="module">
+import { W, H, clamp, lerp, ease, smooth, P, TOWNS, makeRoute, makePin, rig, project, draw, pulses, TOP } from './engine.js';
+const $ = (id) => document.getElementById(id);
+['bw', 'cw', 'aw'].forEach(i => $(i).src = window.A_WORD); $('al').src = window.A_APJII;
+const DUR = 32;
+/* illustrative owner cable (example only) + another owner's segment */
+const DAR = [[-3.99,122.52],[-3.95,122.30],[-3.86,122.06],[-3.93,121.85],[-4.06,121.60]];
+const LAU = [[-4.06,121.60],[-3.95,121.20],[-3.78,120.80],[-3.67,120.39]];
+const OWB = [[-3.67,120.39],[-3.85,120.2],[-4.13,120.03],[-4.35,119.88],[-4.7,119.7],[-5.0,119.57],[-5.14,119.42]];
+const D2R = Math.PI / 180; const hkm = (Q) => { let s = 0; for (let i = 1; i < Q.length; i++) { const [a, b] = Q[i - 1], [c, d] = Q[i]; s += 6371 * Math.acos(Math.min(1, Math.sin(a * D2R) * Math.sin(c * D2R) + Math.cos(a * D2R) * Math.cos(c * D2R) * Math.cos((d - b) * D2R))) } return s * 1.08 };
+const KD = Math.round(hkm(DAR)), KL = Math.round(hkm(LAU));
+const rD = makeRoute(DAR), rL = makeRoute(LAU, 0x2e6bdb, { sea: true, dash: true }), rB = makeRoute(OWB, 0xf2a33a);
+const pin = makePin();
+const LB = ['kdi', 'klk', 'siw', 'skg', 'mks', 'plp', 'bau'].map(k => { const e = document.createElement('div'); e.className = 'lbl' + (['kdi', 'mks', 'siw'].includes(k) ? ' big' : ''); e.textContent = TOWNS[k][2]; $('labels').appendChild(e); return [k, e] });
+const STEPS = ['Pesanan masuk lewat SPK', 'Ruas Anda diaktifkan', 'Pembayaran dibagi per owner', 'Payout ke rekening terdaftar'];
+const TICK = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$('steps').innerHTML = STEPS.map(s => `<div class="st"><i>${TICK}</i><b>${s}</b></div>`).join('');
+const stEls = [...document.querySelectorAll('.st')];
+const fmt = (n) => Math.round(n).toLocaleString('id-ID');
+function show(el, a, dy = 0, base = '') { el.style.opacity = a; el.style.transform = `${base} translateY(${(1 - a) * dy}px)` }
+function card(t0, x, z, name, sub, t) { const [cx, cy] = project(x, TOP + 3.6, z); const ca = smooth(t0, t0 + .3, t); $('card').style.opacity = ca; $('cardn').textContent = name; $('cardd').textContent = sub; const cw = $('card').offsetWidth; const ccx = clamp(cx, 100 + cw / 2, 980 - cw / 2); $('card').style.transform = `translate(${(ccx - cw / 2).toFixed(1)}px,${(cy - $('card').offsetHeight - 18 + 16 * (1 - ca)).toFixed(1)}px)` }
+function cap(t, t0, t1, s, sub = '') { const a = Math.min(smooth(t0, t0 + .35, t), 1 - smooth(t1 - .3, t1, t)); $('capt').textContent = s; $('caps').textContent = sub; $('caps').style.display = sub ? 'block' : 'none'; show($('cap'), a, 24, 'translateX(-50%)') }
+function tag(el, R, f, a) { const p = R.at(f); const [sx, sy] = project(p[0], TOP + 1, p[1]); el.style.opacity = a; el.style.transform = `translate(${(clamp(sx + 24, 100, 980 - el.offsetWidth)).toFixed(1)}px,${(sy - 60).toFixed(1)}px)` }
+function renderAt(t) {
+  const pD = ease(clamp((t - 4.0) / 3.2, 0, 1)), pL = ease(clamp((t - 7.4) / 2.6, 0, 1)), pB = ease(clamp((t - 12.4) / 3.6, 0, 1));
+  rD.set(pD, t, 1, t < 7.4 ? 1 : 0); rL.set(pL, t, 1, t > 7.4 && t < 11.6 ? 1 : 0); rB.set(pB, t, 1, 1);
+  pulses(rD, t >= 21 ? t - 21 : -1, 2, .28); pulses(rL, t >= 21 ? t - 21 : -1, 2, .3); pulses(rB, t >= 21 ? t - 21 : -1, 3, .22);
+  const [kx, kz] = P(-3.99, 122.52), [lx, lz] = P(-4.06, 121.6), [sx, sz] = P(-3.67, 120.39), [mx, mz] = P(-5.14, 119.42);
+  let X, Z, D, POL, AZ;
+  if (t < 4.0) { const k = smooth(0, 4, t); X = lerp(3, kx - 4, k); Z = lerp(0, kz - 2, k); D = lerp(300, 120, ease(k)); POL = lerp(14, 30, k); AZ = lerp(6, -14, k) }
+  else if (t < 11.6) { const h = t < 7.4 ? rD.at(Math.max(0, pD - .04)) : rL.at(Math.max(0, pL - .04)); const k = smooth(4, 5, t), fin = smooth(10, 11.6, t); X = lerp(kx - 4, h[0], k); Z = lerp(kz - 2, h[1], k); X = lerp(X, (kx + sx) / 2, fin); Z = lerp(Z, (kz + sz) / 2 + 3, fin); D = lerp(120, 80, k) + 40 * fin; POL = 32; AZ = lerp(-14, -4, smooth(4, 11.6, t)) }
+  else if (t < 19) { const h = rB.at(Math.max(0, pB - .04)); const k = smooth(11.6, 12.6, t), fin = smooth(16.6, 19, t); const x0 = (kx + sx) / 2, z0 = (kz + sz) / 2 + 3; X = lerp(x0, h[0], k); Z = lerp(z0, h[1], k); X = lerp(X, (kx + mx) / 2, fin); Z = lerp(Z, (kz + mz) / 2 + 9, fin); D = lerp(120, 95, k) + 55 * fin; POL = 30; AZ = lerp(-4, 4, smooth(11.6, 19, t)) }
+  else { const k = smooth(19, 21, t), k2 = smooth(21, 32, t); X = lerp((kx + mx) / 2, (kx + mx) / 2 + 3, k); Z = lerp((kz + mz) / 2 + 9, (kz + mz) / 2 + 16, k) + 2 * k2; D = lerp(150, 185, k) + 8 * k2; POL = 26; AZ = lerp(4, 0, k) }
+  rig(X, Z, D, POL, AZ, -3 * (D / 100));
+  if (t < 12) pin.drop(sx, sz, t - 9.9, 1.0); else pin.drop(mx, mz, t - 15.85, 1.15);
+  draw();
+  LB.forEach(([k, e]) => { const [la, lo] = TOWNS[k]; const [x, z] = P(la, lo); const [px, py] = project(x, TOP + .3, z); e.style.transform = `translate(${(px + 22).toFixed(1)}px,${(py - 16).toFixed(1)}px)`; const inside = px > 120 && px < 900 && py > 420 && py < 1300; e.style.opacity = (inside ? 1 : 0) * smooth(1, 2, t) * (1 - smooth(25.4, 26, t)) * (t > 19.4 && py > 980 ? 0 : 1) });
+  show($('brand'), Math.min(smooth(.2, .7, t), 1 - smooth(3.6, 4.0, t)), -20, 'translateX(-50%)');
+  show($('eta'), t < 4 ? 0 : t < 25.6 ? smooth(4, 4.4, t) : 1 - smooth(25.6, 26, t), -20);
+  if (t < 7.4) { $('etan').textContent = `${fmt(KD * pD)} km`; $('etad').textContent = 'Unggah KML/KMZ · ruas darat terbaca' }
+  else if (t < 12) { $('etan').textContent = `${fmt(KD + KL * pL)} km`; $('etad').textContent = pL >= 1 ? '2 ruas terbaca · siap diajukan' : 'Ruas laut terbaca' }
+  else if (t < 19.4) { $('etan').textContent = 'Rute pelanggan'; $('etad').textContent = 'Kendari → Makassar · 2 cable owner' }
+  else { $('etan').textContent = 'Porsi tiap owner'; $('etad').textContent = 'km × bobot jenis kabel' }
+  $('etaic').style.background = t > 21 ? '#1d9a5b' : '#2e6bdb';
+  if (t < 12) { card(10.35, sx, sz, 'Ruas siap diajukan', `darat ± ${KD} km · laut ± ${KL} km`, t); $('card').style.opacity *= 1 - smooth(11.6, 12, t) }
+  else if (t < 19.4) { card(16.3, mx, mz, 'Rute pelanggan terangkai', 'Kendari → Makassar · Leased line 1G', t); $('card').style.opacity *= 1 - smooth(19, 19.4, t) }
+  else $('card').style.opacity = 0;
+  tag($('tagA'), rL, .45, Math.min(smooth(13.3, 13.8, t), 1 - smooth(15.9, 16.2, t))); tag($('tagB'), rB, .5, Math.min(smooth(14.1, 14.6, t), 1 - smooth(15.9, 16.2, t)));
+  if (t < 4) cap(t, .9, 3.9, 'Punya kabel di Sulawesi?', 'Sewakan lewat C-Ring Market.');
+  else if (t < 12) cap(t, 4.6, 11.6, 'Unggah jalur kabel Anda.', 'Panjang & jenis kabel dihitung otomatis.');
+  else if (t < 19.4) cap(t, 12.4, 19.2, 'Ruas Anda dirangkai', 'dengan ruas owner lain jadi rute pelanggan.');
+  else $('cap').style.opacity = 0;
+  const sa = Math.min(smooth(19.6, 20.1, t), 1 - smooth(25.2, 25.6, t)); show($('status'), sa, 40);
+  const tt = [20.4, 21.6, 22.8, 24.0]; stEls.forEach((e, i) => { e.classList.toggle('on', t >= tt[i]); e.classList.toggle('cur', t < tt[i] && (i === 0 || t >= tt[i - 1])) });
+  show($('cta'), Math.min(smooth(25.8, 26.3, t), 1 - smooth(28.3, 28.7, t)), 40);
+  $('apjii').style.opacity = smooth(28.5, 29.1, t);
+  const lk = smooth(29.0, 29.7, t); $('al').style.opacity = lk; $('al').style.transform = `translateY(${(1 - lk) * 24}px)`;
+  document.querySelector('#apjii .k').style.opacity = smooth(28.8, 29.3, t); document.querySelector('#apjii .r').style.opacity = smooth(29.7, 30.2, t); document.querySelector('#apjii .by').style.opacity = smooth(30.1, 30.6, t);
+}
+window.renderAt = renderAt; window.DUR = DUR;
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0))));
+renderAt(0);
+</script></body></html>

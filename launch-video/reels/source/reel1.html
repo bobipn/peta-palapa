@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>C-Ring Reel Pelanggan</title>
+<link rel="stylesheet" href="overlay.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script src="land.js"></script><script src="routes.js"></script><script src="assets.js"></script>
+</head><body><div id="root">
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="labels"></div>
+<div class="cardw" id="brand"><img id="bw"><div class="sep"></div><em>MARKET</em></div>
+<div class="cardw" id="eta"><div class="ic" id="etaic"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4-8 4z" fill="#fff"/></svg></div><div><b id="etan"></b><span id="etad"></span></div></div>
+<div class="cardw" id="card"><b id="cardn"></b><span><i></i><em id="cardd" style="font-style:normal"></em></span></div>
+<div class="cardw" id="cap"><span id="capt"></span><small id="caps"></small></div>
+<div class="cardw" id="status"><h3>Makassar → Manado · 10G</h3><p>Status diperbarui otomatis di Pesanan saya</p><div id="steps"></div></div>
+<div class="cardw" id="cta"><img id="cw"><h2>Beli layanan.<br>Sewakan kabel.<br>Satu akun.</h2><p>C-Ring Market · PT Len Telekomunikasi Indonesia</p><div class="btn">Daftar akun perusahaan</div></div>
+<div id="apjii"><div class="k">SPECIAL INTRODUCTION FOR</div><img class="logo" id="al"><div class="r">Sulawesi · Maluku · Papua</div><div class="by"><img id="aw"><div class="sep"></div>MARKET</div></div>
+</div>
+<script type="module">
+import { W, H, clamp, lerp, ease, smooth, P, TOWNS, makeRoute, makePin, rig, project, draw, pulses, TOP } from './engine.js';
+const $ = (id) => document.getElementById(id);
+['bw', 'cw', 'aw'].forEach(i => $(i).src = window.A_WORD); $('al').src = window.A_APJII;
+const DUR = 35;
+/* routes follow the numbered stops the live marketplace lists (Nov 2026); coordinates approximate */
+const TTN = [[-5.14,119.42],[-5.0,119.57],[-4.83,119.55],[-4.42,119.62],[-4.01,119.63],[-3.92,119.8],[-3.79,119.65],[-3.56,119.78],[-3.04,119.87],[-2.99,120.2],[-2.55,120.33],[-2.6,120.79],[-2.3,120.86],[-1.77,120.65]];
+const MDO = [[-5.14,119.42],[-5.0,119.57],[-4.83,119.55],[-4.42,119.62],[-4.01,119.63],[-3.79,119.65],[-3.42,119.33],[-2.7,119.25],[-1.6,119.45],[-0.9,119.87],[-0.68,119.74],[0.2,120.1],[0.75,120.75],[0.62,121.6],[0.5,122.35],[0.66,122.88],[0.9,123.38],[0.87,124.02],[1.12,124.5],[1.3,124.91],[1.48,124.84]];
+const rT = makeRoute(TTN), rM = makeRoute(MDO);
+const pin = makePin();
+/* labels */
+const LB = ['mks', 'pre', 'plp', 'ttn', 'palu', 'gto', 'mdo', 'kdi', 'poso', 'lwk'].map(k => { const e = document.createElement('div'); e.className = 'lbl' + (['mks', 'ttn', 'mdo'].includes(k) ? ' big' : ''); e.textContent = TOWNS[k][2]; $('labels').appendChild(e); return [k, e] });
+/* status steps */
+const STEPS = ['Pesanan diajukan', 'Vendor konfirmasi 1/1', 'Aktivasi 1/1', 'Layanan aktif'];
+const TICK = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+$('steps').innerHTML = STEPS.map(s => `<div class="st"><i>${TICK}</i><b>${s}</b></div>`).join('');
+const stEls = [...document.querySelectorAll('.st')];
+const fmt = (n) => Math.round(n).toLocaleString('id-ID');
+function show(el, a, dy = 0, base = '') { el.style.opacity = a; el.style.transform = `${base} translateY(${(1 - a) * dy}px)` }
+function card(t0, x, z, name, sub, t) { const [cx, cy] = project(x, TOP + 3.6, z); const ca = smooth(t0, t0 + .3, t); $('card').style.opacity = ca; $('cardn').textContent = name; $('cardd').textContent = sub; const cw = $('card').offsetWidth; const ccx = clamp(cx, 100 + cw / 2, 980 - cw / 2); $('card').style.transform = `translate(${(ccx - cw / 2).toFixed(1)}px,${(cy - $('card').offsetHeight - 18 + 16 * (1 - ca)).toFixed(1)}px)` }
+function cap(t, t0, t1, s, sub = '') { const a = Math.min(smooth(t0, t0 + .35, t), 1 - smooth(t1 - .3, t1, t)); $('capt').textContent = s; $('caps').textContent = sub; $('caps').style.display = sub ? 'block' : 'none'; show($('cap'), a, 24, 'translateX(-50%)') }
+function renderAt(t) {
+  /* --- route progress --- */
+  const pT = ease(clamp((t - 4.2) / 5.4, 0, 1)), pM = ease(clamp((t - 12.4) / 6.0, 0, 1));
+  rT.set(pT, t, t < 11.6 ? 1 : lerp(1, .45, smooth(11.6, 12.4, t)), t < 11.6 ? 1 : 0);
+  rM.set(pM, t, 1, 1);
+  pulses(rM, t >= 26.2 ? t - 26.2 : -1, 5, .11);
+  /* --- camera --- */
+  const [mx, mz] = P(-5.14, 119.42), [tx, tz] = P(-1.77, 120.65), [dx, dz] = P(1.48, 124.84);
+  let X, Z, D, POL, AZ;
+  if (t < 4.2) { const k = smooth(0, 4.2, t); X = lerp(3, mx + 6, k); Z = lerp(0, mz - 10, k); D = lerp(300, 150, ease(k)); POL = lerp(14, 30, k); AZ = lerp(6, 22, k) }
+  else if (t < 11.8) { const h = rT.at(Math.max(0, pT - .03)); const k = smooth(4.2, 5.2, t), fin = smooth(9.6, 11.8, t); X = lerp(mx + 6, h[0], k); Z = lerp(mz - 10, h[1], k); X = lerp(X, (mx + tx) / 2 + 2, fin); Z = lerp(Z, (mz + tz) / 2 - 4, fin); D = lerp(150, 92, k) + 60 * fin; POL = 30 + 4 * k - 4 * fin; AZ = lerp(22, 12, smooth(4.2, 11.8, t)) }
+  else if (t < 20.4) { const h = rM.at(Math.max(0, pM - .03)); const k = smooth(11.8, 12.9, t), fin = smooth(18.2, 20.4, t); const sx = (mx + tx) / 2 + 2, sz = (mz + tz) / 2 - 4; X = lerp(sx, h[0], k); Z = lerp(sz, h[1], k); X = lerp(X, dx - 6, fin); Z = lerp(Z, dz + 6, fin); D = lerp(152, 112, k) - 10 * fin; POL = 32; AZ = lerp(12, -8, smooth(11.8, 20.4, t)) }
+  else if (t < 28) { const k = smooth(20.4, 22.4, t); X = lerp(dx - 6, 7, k); Z = lerp(dz + 6, 22, k); D = lerp(102, 265, ease(k)); POL = lerp(32, 18, k); AZ = lerp(-8, 2, k) }
+  else { const k = smooth(28, 35, t); X = 7; Z = lerp(22, 26, k); D = lerp(265, 290, k); POL = 18; AZ = lerp(2, 0, k) }
+  rig(X, Z, D, POL, AZ, -3 * (D / 100));
+  /* --- pin --- */
+  if (t < 11.6) pin.drop(tx, tz, t - 9.55, 1.1); else pin.drop(dx, dz, t - 18.35, lerp(1.15, 2.4, smooth(20.4, 22.4, t)));
+  draw();
+  /* --- labels --- */
+  LB.forEach(([k, e]) => { const [la, lo] = TOWNS[k]; const [x, z] = P(la, lo); const [sx, sy] = project(x, TOP + .3, z); e.style.transform = `translate(${(sx + 22).toFixed(1)}px,${(sy - 16).toFixed(1)}px)`; const inside = sx > 120 && sx < 900 && sy > 420 && sy < 1300; e.style.opacity = (inside ? 1 : 0) * smooth(1, 2, t) * (1 - smooth(28, 28.6, t)) * (t > 20.6 && t < 28 && sy > 980 ? 0 : 1) });
+  /* --- brand + ETA card --- */
+  show($('brand'), Math.min(smooth(.2, .7, t), 1 - smooth(3.6, 4.0, t)), -20, 'translateX(-50%)');
+  const etaA = t < 4.2 ? 0 : t < 28 ? smooth(4.2, 4.6, t) : 1 - smooth(28, 28.4, t);
+  show($('eta'), etaA, -20);
+  if (t < 12.2) { const left = 719 * (1 - pT); $('etan').textContent = pT >= 1 ? 'Terhubung' : `${fmt(left)} km`; $('etad').textContent = pT >= 1 ? 'Makassar → Tentena · 719 km' : 'Leased line 1G · Makassar → Tentena' }
+  else if (t < 20.5) { const left = 2034 * (1 - pM); $('etan').textContent = pM >= 1 ? 'Terhubung' : `${fmt(left)} km`; $('etad').textContent = pM >= 1 ? 'Makassar → Manado · 2.034 km' : 'Leased line 10G · Makassar → Manado' }
+  else { const on = t > 26; $('etan').textContent = on ? 'Aktif' : 'Aktif ±3 hari'; $('etad').textContent = on ? 'Leased line 10G · SLA ±99%' : 'Aktivasi tanpa menunggu pembayaran' }
+  $('etaic').style.background = t > 26 && t < 28.4 ? '#1d9a5b' : '#2e6bdb';
+  /* --- destination card --- */
+  if (t < 11.6) { card(10.0, tx, tz, 'TBG SANGELE · Tentena', '1G · 719 km · aktif ±3 hari', t); $('card').style.opacity *= 1 - smooth(11.2, 11.6, t) }
+  else if (t < 20.6) { card(18.8, dx, dz, 'neuCentrIX Manado', '10G · 2.034 km · SLA ±99%', t); $('card').style.opacity *= 1 - smooth(20.2, 20.6, t) }
+  else $('card').style.opacity = 0;
+  /* --- captions --- */
+  if (t < 4) cap(t, .9, 3.9, 'Link antar-kota Sulawesi,', 'dipesan dalam satu portal.');
+  else if (t < 11.6) cap(t, 4.6, 11.4, 'Pilih titik A dan B.', 'Rute dihitung dari jalur kabel nyata.');
+  else if (t < 20.5) cap(t, 12.8, 20.3, 'Butuh 10G ke Manado?', 'Satu pesanan, lintas provinsi.');
+  else $('cap').style.opacity = 0;
+  /* --- status card --- */
+  const sa = Math.min(smooth(21.0, 21.5, t), 1 - smooth(27.6, 28.0, t)); show($('status'), sa, 40);
+  const tt = [21.8, 23.2, 24.6, 26.0]; stEls.forEach((e, i) => { e.classList.toggle('on', t >= tt[i]); e.classList.toggle('cur', t < tt[i] && (i === 0 || t >= tt[i - 1])) });
+  /* --- CTA --- */
+  show($('cta'), Math.min(smooth(28.4, 28.9, t), 1 - smooth(31.2, 31.6, t)), 40);
+  /* --- APJII Sulampua --- */
+  const ap = smooth(31.4, 32.0, t) * (1 - smooth(34.4, 35, t) * 0); $('apjii').style.opacity = ap;
+  const lk = smooth(31.9, 32.6, t); $('al').style.opacity = lk; $('al').style.transform = `translateY(${(1 - lk) * 24}px)`;
+  document.querySelector('#apjii .k').style.opacity = smooth(31.7, 32.2, t); document.querySelector('#apjii .r').style.opacity = smooth(32.6, 33.1, t); document.querySelector('#apjii .by').style.opacity = smooth(33.0, 33.5, t);
+}
+window.renderAt = renderAt; window.DUR = DUR;
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0))));
+renderAt(0);
+</script></body></html>
